@@ -8,7 +8,7 @@ The GitHub App private key is imported into Key Vault and used only through the 
 
 | Entry point | Use when | Signing implementation |
 | --- | --- | --- |
-| GitHub Action (`action.yml`) | Running in GitHub Actions | Azure SDK and `DefaultAzureCredential` |
+| GitHub Action (`action.yml`) | Running in GitHub Actions | Azure CLI `az keyvault key sign` |
 | CLI (`dist/cli.js`) | Running outside GitHub Actions | Azure CLI `az keyvault key sign` |
 | API (`src/api.ts`) | Copying the token flow into another TypeScript project | Caller-provided JWT signer |
 
@@ -21,7 +21,7 @@ The GitHub App private key is imported into Key Vault and used only through the 
 
 ## GitHub Actions
 
-Use the action in GitHub Actions. Authenticate to Azure first, for example with OIDC and `azure/login`.
+Use the action in GitHub Actions. Authenticate to Azure first, for example with OIDC and `azure/login`. The action signs with `az keyvault key sign`, so the runner must have Azure CLI (`az`) on `PATH` and `azure/login` must run before this action.
 
 If the runner sets `HTTPS_PROXY` or `HTTP_PROXY`, set `NODE_USE_ENV_PROXY=1` for this action step so Node.js native proxy support is enabled.
 
@@ -164,18 +164,21 @@ GH_TOKEN="$(
 
 ## Reusable API
 
-The reusable token flow is in `src/api.ts`. It has no Azure SDK dependency and only needs a signer that returns the base64url-encoded RSA signature for a JWT signing input.
+The reusable token flow is in `src/api.ts`. It has no Azure SDK dependency and only needs a signer that returns the base64url-encoded RSA signature for a JWT signing input. For example, sign with the Azure Key Vault SDK inline:
 
 ```ts
+import { DefaultAzureCredential } from "@azure/identity";
+import { CryptographyClient } from "@azure/keyvault-keys";
+
 import { createGitHubAppAuth } from "./api";
+
+const cryptographyClient = new CryptographyClient(process.env.KEY_ID!, new DefaultAzureCredential());
 
 const auth = createGitHubAppAuth({
     appClientId: process.env.APP_CLIENT_ID!,
-    signer: {
-        async sign(signingInput) {
-            // Sign `signingInput` with RS256 and return the base64url signature.
-            return signWithYourKeyProvider(signingInput);
-        },
+    signer: async (signingInput) => {
+        const signature = await cryptographyClient.signData("RS256", Buffer.from(signingInput));
+        return Buffer.from(signature.result).toString("base64url");
     },
 });
 
@@ -189,7 +192,7 @@ const installationToken = await auth.getInstallationToken({
 });
 ```
 
-Use `src/keyVaultSdkSigner.ts` when you want an Azure SDK-backed signer, or `src/azureCliSigner.ts` when you want the low-dependency Azure CLI signing path.
+Use `src/azureCliSigner.ts` when you want the low-dependency Azure CLI signing path, or provide your own signer for another key provider.
 
 ## Contributing
 

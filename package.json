@@ -14,10 +14,7 @@
         "node": ">=24"
     },
     "dependencies": {
-        "@actions/core": "^3.0.1",
-        "@azure/core-auth": "^1.10.1",
-        "@azure/identity": "^4.13.1",
-        "@azure/keyvault-keys": "^4.10.0"
+        "@actions/core": "^3.0.1"
     },
     "devDependencies": {
         "@types/node": "^24.13.0",
@@ -29,11 +26,11 @@
     "scripts": {
         "prepare": "husky",
         "build": "node build.mjs",
-        "check:cli": "node -e \"const fs = require('node:fs'); const text = fs.readFileSync('dist/cli.js', 'utf8'); const forbidden = ['@azure/', '@actions/core', 'DefaultAzureCredential', 'CryptographyClient']; const found = forbidden.filter((value) => text.includes(value)); if (found.length) { console.error('dist/cli.js contains forbidden bundled dependencies: ' + found.join(', ')); process.exit(1); }\"",
+        "check:bundles": "node -e \"const fs = require('node:fs'); const checks = [['dist/index.js', ['@azure/', 'DefaultAzureCredential', 'CryptographyClient']], ['dist/cli.js', ['@azure/', '@actions/core', 'DefaultAzureCredential', 'CryptographyClient']]]; let failed = false; for (const [file, forbidden] of checks) { const text = fs.readFileSync(file, 'utf8'); const found = forbidden.filter((value) => text.includes(value)); if (found.length) { console.error(file + ' contains forbidden bundled dependencies: ' + found.join(', ')); failed = true; } } if (failed) process.exit(1);\"",
         "format": "dprint fmt",
         "format:check": "dprint check",
         "typecheck": "tsc --noEmit",
-        "package": "npm run typecheck && npm run build && npm run check:cli"
+        "package": "npm run typecheck && npm run build && npm run check:bundles"
     },
     "packageManager": "npm@11.16.0+sha512.03be172fc3b199c7a06433163e459be5b110a6983c1dd6305b7ac10f6b0fa12e1440755a8df6b1064ab2ccb789df0474919fb9c684e322dc57685ede21752ccb"
 }

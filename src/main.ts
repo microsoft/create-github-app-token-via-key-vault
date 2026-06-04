@@ -1,5 +1,4 @@
 import * as core from "@actions/core";
-import { DefaultAzureCredential } from "@azure/identity";
 
 import {
     createGitHubAppAuth,
@@ -8,7 +7,7 @@ import {
     type Permissions,
     splitRepositoryNames,
 } from "./api";
-import { createKeyVaultSdkSigner } from "./keyVaultSdkSigner";
+import { createAzureCliKeyVaultSigner } from "./azureCliSigner";
 import { ensureNativeProxySupport } from "./proxy";
 
 const isPostStateName = "is-post";
@@ -149,7 +148,7 @@ function getGitHubAuth() {
     const keyId = core.getInput("key-id", { required: true });
     return createGitHubAppAuth({
         appClientId: getAppClientId(),
-        signer: createKeyVaultSdkSigner(keyId, new DefaultAzureCredential()),
+        signer: createAzureCliKeyVaultSigner(keyId),
         githubApiUrl: core.getInput("github-api-url") || "https://api.github.com",
     });
 }

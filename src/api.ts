@@ -5,12 +5,10 @@ const transientRetryCount = 3;
 export type PermissionLevel = "read" | "write" | "admin";
 export type Permissions = Record<string, PermissionLevel>;
 
-export interface GitHubAppJwtSigner {
-    /**
-     * Signs the JWT signing input and returns the base64url-encoded raw RSA signature.
-     */
-    sign(signingInput: string): Promise<string>;
-}
+/**
+ * Signs the JWT signing input and returns the base64url-encoded raw RSA signature.
+ */
+export type GitHubAppJwtSigner = (signingInput: string) => Promise<string>;
 
 export interface GitHubAppAuthOptions {
     appClientId: string;
@@ -274,7 +272,7 @@ export function createGitHubAppAuth(options: GitHubAppAuthOptions): GitHubAppAut
         const header = base64url(JSON.stringify({ typ: "JWT", alg: "RS256" }));
         const payload = base64url(JSON.stringify({ iat, exp, iss: appClientId }));
         const signingInput = `${header}.${payload}`;
-        const signature = await signer.sign(signingInput);
+        const signature = await signer(signingInput);
         return `${signingInput}.${signature}`;
     }
 

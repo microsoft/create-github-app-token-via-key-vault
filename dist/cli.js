@@ -191,7 +191,7 @@ function createGitHubAppAuth(options) {
     const header = base64url(JSON.stringify({ typ: "JWT", alg: "RS256" }));
     const payload = base64url(JSON.stringify({ iat, exp, iss: appClientId }));
     const signingInput = `${header}.${payload}`;
-    const signature = await signer.sign(signingInput);
+    const signature = await signer(signingInput);
     return `${signingInput}.${signature}`;
   }
   async function discoverInstallation(target) {
@@ -373,7 +373,8 @@ function signDigest(keyId, digest) {
       if (error["code"] === "ENOENT") {
         throw new Error("Azure CLI (`az`) was not found on PATH");
       }
-      const stderr = Buffer.isBuffer(error["stderr"]) ? error["stderr"].toString("utf8").trim() : "";
+      const errorStderr = error["stderr"];
+      const stderr = Buffer.isBuffer(errorStderr) ? errorStderr.toString("utf8").trim() : "";
       if (typeof error["status"] === "number") {
         throw new Error(
           `Azure Key Vault signing failed with exit code ${error["status"]}${stderr ? `: ${stderr}` : ""}`
@@ -387,15 +388,13 @@ function createAzureCliKeyVaultSigner(keyId) {
   if (!keyId) {
     throw new Error("keyId is required");
   }
-  return {
-    async sign(signingInput) {
-      const digest = (0, import_node_crypto.createHash)("sha256").update(signingInput).digest("base64");
-      const signature = signDigest(keyId, digest);
-      if (!signature) {
-        throw new Error("Azure Key Vault did not return a signature");
-      }
-      return base64ToBase64url(signature);
+  return async (signingInput) => {
+    const digest = (0, import_node_crypto.createHash)("sha256").update(signingInput).digest("base64");
+    const signature = signDigest(keyId, digest);
+    if (!signature) {
+      throw new Error("Azure Key Vault did not return a signature");
     }
+    return base64ToBase64url(signature);
   };
 }
 
