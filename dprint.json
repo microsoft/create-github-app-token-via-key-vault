@@ -1,0 +1,27 @@
+{
+    "indentWidth": 4,
+    "lineWidth": 120,
+    "newLineKind": "auto",
+    "useTabs": false,
+    "typescript": {
+        "quoteStyle": "preferDouble",
+        "semiColons": "always",
+        "arrowFunction.useParentheses": "force"
+    },
+    "yaml": {
+        "indentWidth": 2,
+        "quotes": "preferSingle"
+    },
+    "includes": [
+        "**/*.{js,jsx,ts,tsx,mjs,cjs,yml,yaml}"
+    ],
+    "excludes": [
+        "**/node_modules",
+        "dist/**",
+        "coverage/**"
+    ],
+    "plugins": [
+        "https://plugins.dprint.dev/typescript-0.95.15.wasm",
+        "https://plugins.dprint.dev/g-plane/pretty_yaml-v0.6.0.wasm"
+    ]
+}

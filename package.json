@@ -1,0 +1,41 @@
+{
+    "name": "create-github-app-token-via-key-vault",
+    "version": "0.1.0",
+    "private": true,
+    "description": "GitHub Action for creating GitHub App installation tokens via Azure Key Vault.",
+    "main": "dist/index.js",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/microsoft/create-github-app-token-via-key-vault.git"
+    },
+    "author": "Microsoft",
+    "license": "MIT",
+    "engines": {
+        "node": ">=24"
+    },
+    "dependencies": {
+        "@actions/core": "^3.0.1",
+        "@azure/core-auth": "^1.10.1",
+        "@azure/identity": "^4.13.1",
+        "@azure/keyvault-keys": "^4.10.0"
+    },
+    "devDependencies": {
+        "@types/node": "^24.13.0",
+        "dprint": "^0.54.0",
+        "esbuild": "^0.28.0",
+        "husky": "^9.1.7",
+        "typescript": "~6.0.3"
+    },
+    "scripts": {
+        "prepare": "husky",
+        "build": "npm run build:action && npm run build:cli",
+        "build:action": "esbuild src/main.ts --bundle --outfile=dist/index.js --platform=node --target=node24",
+        "build:cli": "esbuild src/cli.ts --bundle --outfile=dist/cli.js --platform=node --target=node24",
+        "check:cli": "node -e \"const fs = require('node:fs'); const text = fs.readFileSync('dist/cli.js', 'utf8'); const forbidden = ['@azure/', '@actions/core', 'DefaultAzureCredential', 'CryptographyClient']; const found = forbidden.filter((value) => text.includes(value)); if (found.length) { console.error('dist/cli.js contains forbidden bundled dependencies: ' + found.join(', ')); process.exit(1); }\"",
+        "format": "dprint fmt",
+        "format:check": "dprint check",
+        "typecheck": "tsc --noEmit",
+        "package": "npm run typecheck && npm run build && npm run check:cli"
+    },
+    "packageManager": "npm@11.16.0+sha512.03be172fc3b199c7a06433163e459be5b110a6983c1dd6305b7ac10f6b0fa12e1440755a8df6b1064ab2ccb789df0474919fb9c684e322dc57685ede21752ccb"
+}
