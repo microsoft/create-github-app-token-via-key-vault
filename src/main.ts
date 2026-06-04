@@ -9,6 +9,7 @@ import {
     splitRepositoryNames,
 } from "./api";
 import { createKeyVaultSdkSigner } from "./keyVaultSdkSigner";
+import { ensureNativeProxySupport } from "./proxy";
 
 const isPostStateName = "is-post";
 
@@ -155,6 +156,7 @@ function getGitHubAuth() {
 
 export async function main(): Promise<void> {
     try {
+        ensureNativeProxySupport();
         core.saveState(isPostStateName, "true");
 
         const githubAuth = getGitHubAuth();
@@ -194,6 +196,7 @@ export async function post(): Promise<void> {
             return;
         }
 
+        ensureNativeProxySupport();
         await getGitHubAuth().revokeToken(token);
         core.info("Token revoked");
     } catch (error) {

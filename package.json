@@ -28,9 +28,7 @@
     },
     "scripts": {
         "prepare": "husky",
-        "build": "npm run build:action && npm run build:cli",
-        "build:action": "esbuild src/main.ts --bundle --outfile=dist/index.js --platform=node --target=node24",
-        "build:cli": "esbuild src/cli.ts --bundle --outfile=dist/cli.js --platform=node --target=node24",
+        "build": "node build.mjs",
         "check:cli": "node -e \"const fs = require('node:fs'); const text = fs.readFileSync('dist/cli.js', 'utf8'); const forbidden = ['@azure/', '@actions/core', 'DefaultAzureCredential', 'CryptographyClient']; const found = forbidden.filter((value) => text.includes(value)); if (found.length) { console.error('dist/cli.js contains forbidden bundled dependencies: ' + found.join(', ')); process.exit(1); }\"",
         "format": "dprint fmt",
         "format:check": "dprint check",

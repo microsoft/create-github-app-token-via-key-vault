@@ -23,6 +23,8 @@ The GitHub App private key is imported into Key Vault and used only through the 
 
 Use the action in GitHub Actions. Authenticate to Azure first, for example with OIDC and `azure/login`.
 
+If the runner sets `HTTPS_PROXY` or `HTTP_PROXY`, set `NODE_USE_ENV_PROXY=1` for this action step so Node.js native proxy support is enabled.
+
 ```yaml
 permissions:
   contents: read
@@ -102,7 +104,7 @@ Use the CLI when you need a copy-pastable script for environments that cannot us
 
 Copy `dist/cli.js` into the repository or pipeline workspace that needs a token, or download it from this repository before running it. The CLI intentionally does not implement GitHub Actions output behavior; GitHub Actions users should use the action.
 
-The CLI requires Node.js 24 or newer and the Azure CLI (`az`) on `PATH`. The Azure CLI must already be authenticated as an identity with permission to sign with the Key Vault key.
+The CLI requires Node.js 24 or newer and the Azure CLI (`az`) on `PATH`. The Azure CLI must already be authenticated as an identity with permission to sign with the Key Vault key. If `HTTPS_PROXY` or `HTTP_PROXY` is set, also set `NODE_USE_ENV_PROXY=1`.
 
 Example Azure Pipelines usage:
 

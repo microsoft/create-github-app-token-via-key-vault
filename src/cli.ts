@@ -8,6 +8,7 @@ import {
     splitRepositoryNames,
 } from "./api";
 import { createAzureCliKeyVaultSigner } from "./azureCliSigner";
+import { ensureNativeProxySupport } from "./proxy";
 
 type OutputMode = "azure" | "azure-pipelines" | "stdout";
 
@@ -129,6 +130,8 @@ function reportError(error: unknown): void {
 }
 
 async function main(): Promise<void> {
+    ensureNativeProxySupport();
+
     const githubAuth = createGitHubAppAuth({
         appClientId: getAppClientId(),
         signer: createAzureCliKeyVaultSigner(requiredEnv("KEY_ID")),

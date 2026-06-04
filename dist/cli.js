@@ -399,6 +399,28 @@ function createAzureCliKeyVaultSigner(keyId) {
   };
 }
 
+// src/proxy.ts
+var proxyEnvironmentKeys = [
+  "https_proxy",
+  "HTTPS_PROXY",
+  "http_proxy",
+  "HTTP_PROXY"
+];
+function proxyEnvironmentConfigured() {
+  return proxyEnvironmentKeys.some((key) => process.env[key]);
+}
+function nativeProxySupportEnabled() {
+  return process.env["NODE_USE_ENV_PROXY"] === "1";
+}
+function ensureNativeProxySupport() {
+  if (!proxyEnvironmentConfigured() || nativeProxySupportEnabled()) {
+    return;
+  }
+  throw new Error(
+    "A proxy environment variable is set, but Node.js native proxy support is not enabled. Set NODE_USE_ENV_PROXY=1 before running this tool."
+  );
+}
+
 // src/cli.ts
 function requiredEnv(name) {
   const value = process.env[name];
@@ -502,6 +524,7 @@ function reportError(error) {
   console.error(`error: ${message}`);
 }
 async function main() {
+  ensureNativeProxySupport();
   const githubAuth = createGitHubAppAuth({
     appClientId: getAppClientId(),
     signer: createAzureCliKeyVaultSigner(requiredEnv("KEY_ID")),
