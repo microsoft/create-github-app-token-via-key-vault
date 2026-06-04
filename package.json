@@ -1,0 +1,32 @@
+{
+  "name": "@microsoft/create-github-app-token-via-key-vault",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Create GitHub App installation tokens via Azure Key Vault sign-only keys.",
+  "license": "MIT",
+  "files": [
+    "action.yml",
+    "lib",
+    "README.md"
+  ],
+  "exports": {
+    ".": "./lib/github-app-keyvault-auth.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@azure/identity": "^4.13.0",
+    "@azure/keyvault-keys": "^4.10.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.11",
+    "typescript": "^5.9.3"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
