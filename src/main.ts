@@ -6,9 +6,9 @@ import {
     type PermissionLevel,
     type Permissions,
     splitRepositoryNames,
-} from "./api";
-import { createAzureCliKeyVaultSigner } from "./azureCliSigner";
-import { ensureNativeProxySupport } from "./proxy";
+} from "./api.ts";
+import { createAzureCliKeyVaultSigner } from "./azureCliSigner.ts";
+import { ensureNativeProxySupport } from "./proxy.ts";
 
 const isPostStateName = "is-post";
 

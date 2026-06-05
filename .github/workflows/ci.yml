@@ -22,7 +22,6 @@ jobs:
 
       - run: npm ci
       - run: npm run format:check
-      - run: npm run typecheck
-      - run: npm run build
-      - run: npm run check:bundles
+      - run: npm test
+      - run: npm run package
       - run: git diff --exit-code --name-only dist

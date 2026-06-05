@@ -267,13 +267,6 @@ var require_tunnel2 = __commonJS({
   }
 });
 
-// node_modules/undici/index.js
-var require_undici = __commonJS({
-  "node_modules/undici/index.js"(exports2, module2) {
-    module2.exports = {};
-  }
-});
-
 // src/main.ts
 var main_exports = {};
 __export(main_exports, {
@@ -386,7 +379,6 @@ var os4 = __toESM(require("os"), 1);
 
 // node_modules/@actions/http-client/lib/index.js
 var tunnel = __toESM(require_tunnel2(), 1);
-var import_undici = __toESM(require_undici(), 1);
 var HttpCodes;
 (function(HttpCodes2) {
   HttpCodes2[HttpCodes2["OK"] = 200] = "OK";
@@ -806,11 +798,11 @@ var defaultRefreshWindowMs = 5 * 60 * 1e3;
 var defaultGitHubApiUrl = "https://api.github.com";
 var transientRetryCount = 3;
 var GitHubRequestError = class extends Error {
+  status;
   constructor(message, status) {
     super(message);
     this.status = status;
   }
-  status;
 };
 function assertValue(value, message) {
   if (!value) {

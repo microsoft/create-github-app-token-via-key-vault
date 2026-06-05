@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 
-import type { GitHubAppJwtSigner } from "./api";
+import type { GitHubAppJwtSigner } from "./api.ts";
 
 interface CommandSpec {
     command: string;

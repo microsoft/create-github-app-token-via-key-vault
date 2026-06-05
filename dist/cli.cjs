@@ -5,11 +5,11 @@ var defaultRefreshWindowMs = 5 * 60 * 1e3;
 var defaultGitHubApiUrl = "https://api.github.com";
 var transientRetryCount = 3;
 var GitHubRequestError = class extends Error {
+  status;
   constructor(message, status) {
     super(message);
     this.status = status;
   }
-  status;
 };
 function assertValue(value, message) {
   if (!value) {

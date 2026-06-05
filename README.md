@@ -9,7 +9,7 @@ The GitHub App private key is imported into Key Vault and used only through the 
 | Entry point | Use when | Signing implementation |
 | --- | --- | --- |
 | GitHub Action (`action.yml`) | Running in GitHub Actions | Azure CLI `az keyvault key sign` |
-| CLI (`dist/cli.js`) | Running outside GitHub Actions | Azure CLI `az keyvault key sign` |
+| CLI (`dist/cli.cjs`) | Running outside GitHub Actions | Azure CLI `az keyvault key sign` |
 | API (`src/api.ts`) | Copying the token flow into another TypeScript project | Caller-provided JWT signer |
 
 ## Prerequisites
@@ -102,7 +102,7 @@ By default, the action revokes the installation token during the post step. Set 
 
 Use the CLI when you need a copy-pastable script for environments that cannot use the GitHub Action. It is a bundled Node.js script with no Azure SDK dependency; it signs with the already-authenticated Azure CLI by running `az keyvault key sign`.
 
-Copy `dist/cli.js` into the repository or pipeline workspace that needs a token, or download it from this repository before running it. The CLI intentionally does not implement GitHub Actions output behavior; GitHub Actions users should use the action.
+Copy `dist/cli.cjs` into the repository or pipeline workspace that needs a token, or download it from this repository before running it. The CLI intentionally does not implement GitHub Actions output behavior; GitHub Actions users should use the action.
 
 The CLI requires Node.js 24 or newer and the Azure CLI (`az`) on `PATH`. The Azure CLI must already be authenticated as an identity with permission to sign with the Key Vault key. If `HTTPS_PROXY` or `HTTP_PROXY` is set, also set `NODE_USE_ENV_PROXY=1`.
 
@@ -115,7 +115,7 @@ steps:
       azureSubscription: Production Azure
       scriptType: bash
       scriptLocation: inlineScript
-      inlineScript: node dist/cli.js
+      inlineScript: node dist/cli.cjs
     env:
       APP_CLIENT_ID: $(MY_GITHUB_APP_CLIENT_ID)
       KEY_ID: $(MY_GITHUB_APP_KEY_ID)
@@ -142,7 +142,7 @@ GH_TOKEN="$(
   REPOSITORIES=example-repo \
   PERMISSIONS=contents:read \
   OUTPUT=stdout \
-  node dist/cli.js
+  node dist/cli.cjs
 )"
 ```
 
