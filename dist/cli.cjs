@@ -374,7 +374,7 @@ function signDigest(keyId, digest) {
         throw new Error("Azure CLI (`az`) was not found on PATH");
       }
       const errorStderr = error["stderr"];
-      const stderr = Buffer.isBuffer(errorStderr) ? errorStderr.toString("utf8").trim() : "";
+      const stderr = typeof errorStderr === "string" ? errorStderr.trim() : "";
       if (typeof error["status"] === "number") {
         throw new Error(
           `Azure Key Vault signing failed with exit code ${error["status"]}${stderr ? `: ${stderr}` : ""}`
