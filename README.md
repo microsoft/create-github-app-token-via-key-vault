@@ -159,8 +159,11 @@ GH_TOKEN="$(
 | `OUTPUT` | No | `azure`, `azure-pipelines`, or `stdout`. Defaults to `stdout`. |
 | `AZURE_TOKEN_VARIABLE` | Required for `OUTPUT=azure` or `OUTPUT=azure-pipelines` | Azure Pipelines variable name used for the secret token output. |
 | `GITHUB_API_URL` | No | GitHub REST API URL. Defaults to `https://api.github.com`. |
+| `REVOKE_TOKEN` | No | If set, revokes the given token and exits. No other variables are required. |
 
 `OUTPUT=azure` and `OUTPUT=azure-pipelines` are aliases. Both write only the token as a secret Azure Pipelines variable.
+
+When `REVOKE_TOKEN` is set, the CLI revokes the token by calling `DELETE /installation/token` and exits immediately. This does not require Azure CLI authentication, `APP_CLIENT_ID`, or `KEY_ID` — the token authenticates its own revocation. Use this in a pipeline cleanup step with `condition: always()` to revoke tokens even on failure.
 
 ## Reusable API
 

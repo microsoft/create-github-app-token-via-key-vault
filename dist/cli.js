@@ -524,10 +524,27 @@ function reportError(error) {
 }
 async function main() {
   ensureNativeProxySupport();
+  const githubApiUrl = process.env["GITHUB_API_URL"] || "https://api.github.com";
+  const revokeTokenValue = process.env["REVOKE_TOKEN"];
+  if (revokeTokenValue) {
+    const response = await fetch(`${githubApiUrl}/installation/token`, {
+      method: "DELETE",
+      headers: {
+        "Accept": "application/vnd.github+json",
+        "Authorization": `Bearer ${revokeTokenValue}`,
+        "X-GitHub-Api-Version": "2022-11-28"
+      }
+    });
+    if (!response.ok) {
+      const body = await response.text();
+      throw new Error(`Could not revoke token: ${response.status} ${response.statusText}: ${body}`);
+    }
+    return;
+  }
   const githubAuth = createGitHubAppAuth({
     appClientId: getAppClientId(),
     signer: createAzureCliKeyVaultSigner(requiredEnv("KEY_ID")),
-    githubApiUrl: process.env["GITHUB_API_URL"] || "https://api.github.com"
+    githubApiUrl
   });
   const installationToken = await githubAuth.getInstallationToken(getTokenOptions());
   writeOutput(installationToken, parseOutputMode(process.env["OUTPUT"]));
